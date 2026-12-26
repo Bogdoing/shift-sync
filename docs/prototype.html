@@ -1,0 +1,130 @@
+<!doctype html><html lang="ru" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>ShiftSync</title>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#090D16;--s1:#0F172A;--s2:#1E293B;--s3:#334155;--b1:rgba(255,255,255,.08);--b2:rgba(255,255,255,.14);--t1:#F8FAFC;--t2:#B4C0D4;--t3:#8A9BB5;--pri:#c0c1ff;--onp:#1000a9;--dock:rgba(15,23,42,.85);color-scheme:dark}
+:root[data-theme=light]{--bg:#F8FAFC;--s1:#fff;--s2:#F1F5F9;--s3:#E2E8F0;--b1:rgba(15,23,42,.06);--b2:rgba(15,23,42,.12);--t1:#0F172A;--t2:#475569;--t3:#64748B;--pri:#4f46e5;--onp:#fff;--dock:rgba(255,255,255,.85);color-scheme:light}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--t1);font:14px/20px Geist,system-ui,sans-serif;padding-top:env(safe-area-inset-top,0px);-webkit-tap-highlight-color:transparent}
+#app{max-width:440px;margin:0 auto;padding:8px 16px 120px}
+.lb,.pill,.c span,.g b{font-family:'JetBrains Mono',ui-monospace,monospace}body{font-variant-numeric:tabular-nums}[style*="font-size:11px"]{font-size:12px!important}[style*="font-size:10px"]{font-size:11px!important}
+.lb{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--t2)}
+h1{font-size:28px;line-height:36px;letter-spacing:-.025em;font-weight:600}h2{font-size:18px;line-height:24px;letter-spacing:-.015em;font-weight:600}
+p.sub{color:var(--t2);margin:4px 0 16px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:8px 0 14px}
+.logo{display:flex;gap:10px;align-items:center}.logo b{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--pri);color:var(--onp)}
+.seg{display:flex;background:var(--s2);border-radius:99px;padding:4px;gap:2px}
+.seg button{border:0;background:none;color:var(--t2);border-radius:99px;padding:6px 12px;font:500 12px 'JetBrains Mono',monospace;cursor:pointer}
+.seg button.on{background:var(--s1);color:var(--t1);box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:16px;padding:16px;margin-bottom:12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:4px 10px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;border:1px solid}
+.pill:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
+.chip{flex:none;display:flex;gap:8px;align-items:center;border:1px solid var(--b2);background:var(--s1);color:var(--t1);border-radius:99px;padding:6px 12px;font:500 12px 'JetBrains Mono',monospace;cursor:pointer}
+.chip.on{background:var(--pri);color:var(--onp);border-color:transparent}
+.av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 11px 'JetBrains Mono',monospace;color:#0b1326;flex:none}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.g b{text-align:center;font-size:11px;color:var(--t2);padding:4px 0}.g b.we{color:#F59E0B}
+.c{aspect-ratio:1/1.2;background:var(--s2);border:1.5px solid transparent;border-radius:12px;padding:4px;display:flex;flex-direction:column;align-items:center;position:relative;cursor:pointer}
+.c span{font-size:12px}.c.td span{background:var(--pri);color:var(--onp);border-radius:50%;width:20px;height:20px;display:grid;place-items:center}
+.c.all{background:rgba(16,185,129,.16);border-color:rgba(16,185,129,.35)}.c.sl{border-color:var(--pri)}
+.c em{position:absolute;bottom:3px;font:600 10px 'JetBrains Mono',monospace;font-style:normal;background:#10B981;color:#002113;border-radius:99px;min-width:16px;text-align:center}
+.dots{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;margin-top:auto;margin-bottom:6px;max-width:30px}.dots u,.lg s,.wk u{display:inline-block;width:7px;height:7px;border-radius:50%;box-sizing:border-box;background:var(--c,#94A3B8);text-decoration:none}u.N,s.N{border-radius:2px!important}u.R,s.R{background:transparent!important;border:1.5px dashed var(--c,#94A3B8)}u.O,s.O{background:transparent!important;border:1.5px solid var(--c,#94A3B8)}.wk{display:grid;grid-template-columns:repeat(7,26px);justify-items:center;align-items:center}.wk u{width:13px;height:13px}
+.g i{display:block}
+.lg{display:flex;justify-content:space-between;margin-top:12px;font:500 11px 'JetBrains Mono',monospace;color:var(--t2)}.lg s{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;text-decoration:none}
+.btn{width:100%;height:48px;border:0;border-radius:12px;background:var(--pri);color:var(--onp);font:600 15px Geist,sans-serif;cursor:pointer;transition:transform .12s}.btn:active{transform:scale(.98)}
+.ghost{background:none;border:1px solid var(--b2);color:var(--t1);height:36px;border-radius:12px;padding:0 12px;cursor:pointer;font:500 12px 'JetBrains Mono',monospace}
+.ib{width:36px;height:36px;border-radius:50%;border:0;background:var(--s2);color:var(--t1);cursor:pointer;font-size:16px}
+.prs{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--b1)}.prs:first-of-type{border:0}
+input[type=text],input[type=date]{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--b2);background:var(--s2);color:var(--t1);padding:0 12px;font:15px Geist,sans-serif;outline:0}
+input:focus{border-color:#6366F1}
+.tpl{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tpl button{text-align:left;background:var(--s2);border:1px solid var(--b1);border-radius:12px;padding:10px;color:var(--t1);cursor:pointer;font:600 13px Geist,sans-serif}.tpl small{display:block;color:var(--t2);font:400 11px 'JetBrains Mono',monospace;margin-top:2px}
+.cyc{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;margin:12px 0}.cyc button{background:var(--s2);border:1px solid var(--b1);border-radius:12px;padding:10px 4px;color:var(--t1);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.cyc i{font-style:normal;font-size:20px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.sw{display:flex;gap:10px;margin-top:12px}.sw button{width:30px;height:30px;border-radius:50%;border:2px solid transparent;cursor:pointer}.sw .on{border-color:var(--t1)}
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--dock);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--b1);padding:8px 0 calc(env(safe-area-inset-bottom,0px) + 8px)}
+.dock div{max-width:440px;margin:0 auto;display:flex}.dock button{flex:1;border:0;background:none;color:var(--t3);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;font:600 11px 'JetBrains Mono',monospace;position:relative}.dock button.on{color:var(--pri)}.dock b{font-size:20px;font-weight:400}
+.tog{width:44px;height:26px;border-radius:99px;background:var(--s3);border:0;position:relative;cursor:pointer;flex:none}.tog:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.15s}.tog.on{background:#10B981}.tog.on:after{left:21px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--s2);border:1px solid var(--b2);padding:10px 16px;border-radius:99px;font-size:13px;opacity:0;transition:.2s;pointer-events:none}#toast.on{opacity:1}
+.chip,.seg button,.ghost,.dock button,.lg{font-family:Geist,system-ui,sans-serif!important}.dock button{font-size:12px}.lg{font-size:12px}.rb{overflow-x:auto;padding-bottom:4px}.rb .r{display:flex;align-items:center}.rb .nm{position:sticky;left:0;z-index:1;flex:none;width:64px;background:var(--s1);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:6px}.rb .cl{flex:none;width:28px;height:32px;display:grid;place-items:center;font-style:normal}.rb u{display:inline-block;width:12px;height:12px;border-radius:50%;box-sizing:border-box;background:var(--c,#94A3B8)}</style></head><body><div id="app"></div><div id="toast"></div>
+<script>
+const T={D:{n:'День',c:'#F59E0B',i:'☀'},N:{n:'Ночь',c:'#6366F1',i:'☾'},R:{n:'Отсыпной',c:'#38BDF8',i:'☁'},O:{n:'Выходной',c:'#10B981',i:'✦'}};
+const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const COL=['#ffb95f','#4edea3','#8083ff','#ff8fa3','#6fd3ff'];
+const TPL=[['2/2 День‑Ночь','DNRO','День, Ночь, Отсыпной, Выходной'],['2/2 Только день','DDOO','2 дня, 2 выходных'],['3/3','DDDOOO','3 рабочих, 3 выходных'],['Сутки / Трое','DROO','Смена + 3 дня отдыха'],['4/3','DDDDOOO','4 рабочих, 3 выходных'],['5/2','DDDDDOO','Классика']];
+const ser=d=>Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5,dt=s=>new Date(s*864e5),iso=s=>dt(s).toISOString().slice(0,10),pis=x=>Date.parse(x)/864e5;
+const today=ser(new Date()),mon0=(dt(today).getUTCDay()+6)%7;
+const fmt=(s,o)=>dt(s).toLocaleDateString('ru',{...o,timeZone:'UTC'});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tp=(f,s)=>{const n=f.pat.length;return f.pat[(((s-f.anchor)%n)+n)%n]};
+let S={tab:'today',vw:'m',fr:[{id:'me',name:'Вы',color:'#c0c1ff',pat:[...'DDDDOOO'],anchor:today-((mon0+6)%7),isMe:true},{id:'a',name:'Максим',color:'#ffb95f',pat:[...'DNRO'],anchor:today-1},{id:'b',name:'Лена',color:'#4edea3',pat:[...'DDOO'],anchor:today-2},{id:'c',name:'Артём',color:'#ff8fa3',pat:[...'DDDOOO'],anchor:today}],sel:null,ov:null,y:dt(today).getUTCFullYear(),m:dt(today).getUTCMonth(),day:today,rec:true,wk:false,dr:null,theme:matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'};
+try{const x=JSON.parse(localStorage.getItem('ss1'));if(x&&x.fr){S.fr=x.fr;S.theme=x.theme||S.theme}}catch(e){}
+const save=()=>{try{localStorage.setItem('ss1',JSON.stringify({fr:S.fr,theme:S.theme}))}catch(e){}};
+const fr=(t,f)=>t=='O'||(t=='R'&&!!f&&f.rec=='free');
+const lbl=f=>{const w=f.pat.filter(t=>t=='D'||t=='N').length;return w+'/'+(f.pat.length-w)};
+const av=f=>`<span class="av" style="background:${f.color}">${esc(f.name[0]||'?').toUpperCase()}</span>`;
+const pill=t=>`<span class="pill" style="color:${T[t].c};background:${T[t].c}1a;border-color:${T[t].c}33">${T[t].n}</span>`;
+const selIds=()=>S.sel||S.fr.map(f=>f.id),ovIds=()=>S.ov||S.fr.map(f=>f.id);
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.className='on';setTimeout(()=>t.className='',1800)};
+function grid(fs,y,m,click){const f1=Date.UTC(y,m,1)/864e5,off=(dt(f1).getUTCDay()+6)%7,n=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+let h=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].map((d,i)=>`<b class="${i>4?'we':''}">${d}</b>`).join('')+'<i></i>'.repeat(off);
+for(let d=1;d<=n;d++){const s=f1+d-1,ts=fs.map(f=>tp(f,s)),all=fs.length>1&&ts.every((t,i)=>fr(t,fs[i]));
+h+=`<div class="c${all?' all':''}${s==today?' td':''}${click&&s==(click=='anc'?fs[0].anchor:S.day)?' sl':''}" ${click?`data-a="${click=='anc'?'anc':'day'}" data-s="${s}"`:''}><span>${d}</span><div class="dots">${ts.slice(0,4).map((t,i)=>`<u class="${t}" style="--c:${fs[i].color}"></u>`).join('')}</div>${all?`<em>${fs.length}</em>`:''}</div>`}
+return `<div class="g">${h}</div><div class="lg">${Object.entries(T).map(([k,t])=>`<span><s class="${k}"></s>${t.n}</span>`).join('')}</div>`}
+const monthMatches=(fs,y,m)=>{if(fs.length<2)return 0;const f1=Date.UTC(y,m,1)/864e5,n=new Date(Date.UTC(y,m+1,0)).getUTCDate();let c=0;for(let d=0;d<n;d++)if(fs.every(f=>fr(tp(f,f1+d),f)))c++;return c};
+function head(sub){return `<div class="top"><div class="logo"><b>⌁</b><div><div style="font-weight:600;line-height:16px">ShiftSync</div><div class="m" style="font-size:11px;color:var(--t2)">${sub}</div></div></div><div class="seg"><button data-a="theme" data-v="light" class="${S.theme=='light'?'on':''}">☀</button><button data-a="theme" data-v="dark" class="${S.theme=='dark'?'on':''}">☾</button></div></div>`}
+function chips(ids,act){return `<div class="chips">${S.fr.map(f=>`<button class="chip${ids.includes(f.id)?' on':''}" data-a="${act}" data-id="${f.id}"><span class="av" style="background:${f.color};width:20px;height:20px;font-size:9px">${esc(f.name[0]||'?').toUpperCase()}</span>${esc(f.name)} (${lbl(f)})</button>`).join('')}</div>`}
+function ribbon(fs,y,m){const f1=Date.UTC(y,m,1)/864e5,n=new Date(Date.UTC(y,m+1,0)).getUTCDate(),D=[...Array(n).keys()].map(i=>f1+i);
+const row=(nm,fn)=>`<div class="r"><span class="nm">${nm}</span>${D.map(fn).join('')}</div>`;
+return `<div class="rb">${row('',s=>`<i class="cl lb" data-a="day" data-s="${s}" style="${s==today?'color:var(--pri)':''}">${dt(s).getUTCDate()}</i>`)}${fs.map(f=>row(esc(f.name),s=>`<i class="cl"><u class="${tp(f,s)}" style="--c:${f.color}"></u></i>`)).join('')}${fs.length>1?row('Все',s=>`<i class="cl" style="color:#10B981">${fs.every(f=>fr(tp(f,s),f))?'✓':''}</i>`):''}</div><div class="lg">${Object.entries(T).map(([k,t])=>`<span><s class="${k}"></s>${t.n}</span>`).join('')}</div>`}
+function vToday(){const me=S.fr.find(f=>f.isMe)||S.fr[0];if(!me)return head('Сегодня')+'<div class="card">Добавьте первый график во вкладке «Друзья».</div>';
+const NT={D:'Дневная смена',N:'Ночная смена',R:'Отсыпной после ночи',O:'Полный выходной'},rows=S.fr.map(f=>[f,tp(f,today)]),fc=rows.filter(r=>fr(r[1],r[0])).length;
+let nx=today;while(nx<today+90&&!(S.fr.length>1&&S.fr.every(f=>fr(tp(f,nx),f))))nx++;const found=nx<today+90&&S.fr.length>1,days=[0,1,2,3,4,5,6];
+return head('Сегодня')+`<h1 style="text-transform:capitalize">${fmt(today,{weekday:'long'})}</h1><p class="sub">${fmt(today,{day:'numeric',month:'long'})} · свободны ${fc} из ${S.fr.length}</p>${rows.map(([f,t])=>`<div class="card row" style="padding:12px"><div class="row" style="gap:12px"><span class="av" style="background:${f.color};width:40px;height:40px;font-size:14px">${esc(f.name[0]||'?').toUpperCase()}</span><div><b style="font-size:16px">${esc(f.name)}${f.isMe?' (вы)':''}</b><div style="color:${T[t].c};font-size:13px">${T[t].i} ${NT[t]}</div></div></div>${pill(t)}</div>`).join('')}
+<div class="card"><div class="lb" style="margin-bottom:8px">Ближайшие 7 дней</div><div class="row"><span style="width:72px"></span><div class="wk">${days.map(i=>`<span class="lb" style="text-transform:none">${fmt(today+i,{weekday:'short'})}</span>`).join('')}</div></div>${S.fr.map(f=>`<div class="row" style="padding:6px 0"><span style="width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(f.name)}</span><div class="wk">${days.map(i=>`<u class="${tp(f,today+i)}" style="--c:${f.color}"></u>`).join('')}</div></div>`).join('')}<div class="lg">${Object.entries(T).map(([k,t])=>`<span><s class="${k}"></s>${t.n}</span>`).join('')}</div></div>
+<div class="card row"><div><b>${found?(nx==today?'Сегодня свободны все':'Ближайшее совпадение'):'Совпадений нет'}</b><div style="color:var(--t2);font-size:13px">${found?fmt(nx,{weekday:'long',day:'numeric',month:'long'}):'в ближайшие 90 дней'}</div></div><button class="ghost" data-a="tab" data-v="ov">Все →</button></div>`}
+function vCal(){const ids=selIds(),fs=S.fr.filter(f=>ids.includes(f.id)),me=S.fr.find(f=>f.isMe)||S.fr[0];if(!me)return head('Календарь')+'<div class="card">Добавьте первый график во вкладке «Смены».</div>';
+const t=tp(me,today),n=me.pat.length,i=(((today-me.anchor)%n)+n)%n+1;let nx=today+1;while(nx<today+60&&!'DN'.includes(tp(me,nx)))nx++;
+const dd=S.day,rows=fs.map(f=>[f,tp(f,dd)]),free=rows.filter(r=>fr(r[1],r[0])).length,pc=fs.length?Math.round(free/fs.length*100):0;
+return head('Календарь')+`<div class="row" style="padding:0 0 8px"><span style="display:flex;gap:8px;align-items:center">Сегодня ${pill(t)}</span><span style="color:var(--t2);font-size:13px">день ${i} из ${n} · след. ${fmt(nx,{weekday:'short',day:'numeric',month:'short'})}</span></div>
+<div class="row" style="margin:16px 0 4px"><h2>${MN[S.m]} ${S.y} <span class="pill" style="color:#F59E0B;border-color:#F59E0B33;font-size:10px">${monthMatches(fs,S.y,S.m)} совпад.</span></h2><div style="display:flex;gap:8px"><button class="ib" data-a="mo" data-v="-1">‹</button><button class="ib" data-a="mo" data-v="1">›</button></div></div>
+<div class="lb" style="margin:12px 0 0">Фильтр графиков · ${fs.length} выбрано</div>${chips(ids,'selc')}<div class="seg" style="margin-bottom:12px"><button data-a="vw" data-v="m" class="${S.vw=='m'?'on':''}">Месяц</button><button data-a="vw" data-v="r" class="${S.vw=='r'?'on':''}">Лента</button></div><div class="card">${S.vw=='r'?ribbon(fs,S.y,S.m):grid(fs,S.y,S.m,true)}</div>
+<div class="card"><div class="row"><h2>${fmt(dd,{weekday:'long',day:'numeric',month:'long'})}</h2><span class="pill" style="color:#F59E0B;border-color:#F59E0B33">${pc}% совпад.</span></div><p class="m" style="color:${pc==100?'#10B981':'#F59E0B'};font-size:12px;margin:6px 0 8px">Свободны ${free} из ${fs.length}</p>${rows.map(([f,t])=>`<div class="prs">${av(f)}<div style="flex:1"><b>${esc(f.name)}</b><div class="m" style="font-size:11px;color:var(--t2)">График ${lbl(f)}</div></div>${pill(t)}</div>`).join('')}<button class="btn" style="margin-top:8px" data-a="share">Предложить встречу в чате</button></div>`}
+function newDraft(f){const x=f||{name:'',color:COL[S.fr.length%5],pat:[...'DNRO'],anchor:today};return {id:f&&f.id,isMe:f&&f.isMe,name:x.name,color:x.color,pat:[...x.pat],rec:x.rec||'busy',anchor:iso(x.anchor)}}
+function vBuild(){const d=S.dr||(S.dr=newDraft());const pv={pat:d.pat,anchor:pis(d.anchor)||today};
+return head('Смены')+`<h1>${d.id?'Изменить график':'Добавить график'}</h1><p class="sub">Настройте ритм смен и дату старта для точного расчёта пересечений.</p>
+<div class="card"><h2>Профиль друга</h2><div style="margin-top:12px"><div class="lb" style="margin-bottom:4px">Имя или псевдоним</div><input type="text" id="nm" value="${esc(d.name)}" placeholder="Например, Максим"></div><div class="lb" style="margin-top:12px">Цветовой маркер</div><div class="sw">${COL.map(c=>`<button data-a="col" data-v="${c}" class="${c==d.color?'on':''}" style="background:${c}"></button>`).join('')}</div></div>
+<div class="card"><div class="row"><h2>Шаблоны ритма</h2><span class="pill" style="color:#F59E0B;border-color:#F59E0B33">Быстро</span></div><div class="tpl" style="margin-top:12px">${TPL.map((t,i)=>`<button data-a="tpl" data-i="${i}">${t[0]}<small>${t[2]}</small></button>`).join('')}</div></div>
+<div class="card"><div class="row"><h2>Конструктор цикла</h2><div style="display:flex;gap:6px;align-items:center"><button class="ib" data-a="len" data-v="-1">−</button><span class="m" style="font-size:12px">${d.pat.length} дн.</span><button class="ib" data-a="len" data-v="1">+</button></div></div><p style="color:var(--t2);font-size:13px;margin-top:6px">Нажимайте на день, чтобы менять тип.</p><div class="cyc">${d.pat.map((t,i)=>`<button data-a="cyc" data-i="${i}"><span class="lb" style="font-size:10px">День ${i+1}</span><i style="color:${T[t].c};background:${T[t].c}22">${T[t].i}</i><b class="m" style="font-size:11px;color:${T[t].c}">${T[t].n}</b></button>`).join('')}</div></div>
+<div class="card"><h2>Отсыпной день</h2><p style="color:var(--t2);margin:6px 0 10px">Считать день после ночной смены свободным для встреч?</p><div class="seg"><button data-a="rc" data-v="busy" class="${d.rec!='free'?'on':''}">Занят</button><button data-a="rc" data-v="free" class="${d.rec=='free'?'on':''}">Свободен</button></div></div><div class="card"><h2>Начало цикла</h2><p style="color:var(--t2);margin:6px 0 10px">Когда у ${esc(d.name||'друга')} ближайший День 1? Нажмите дату в календаре ниже или выберите здесь.</p><input type="date" id="an" value="${d.anchor}"></div>
+<div class="card"><div class="row"><h2>Превью — ${MN[S.m]} ${S.y}</h2><div style="display:flex;gap:8px"><button class="ib" data-a="mo" data-v="-1">‹</button><button class="ib" data-a="mo" data-v="1">›</button></div></div><div style="margin-top:12px">${grid([pv],S.y,S.m,'anc')}</div></div>
+<button class="btn" data-a="save">Сохранить и рассчитать график</button>`}
+function vFr(){return head('Друзья')+`<h1>Друзья</h1><p class="sub">Графики, которые вы отслеживаете.</p><div class="card">${S.fr.map(f=>`<div class="prs">${av(f)}<div style="flex:1"><b>${esc(f.name)}</b><div class="m" style="font-size:11px;color:var(--t2)">${lbl(f)} · цикл ${f.pat.length} дн.</div></div><button class="ghost" data-a="edit" data-id="${f.id}">Изменить</button>${f.isMe?'':`<button class="ghost" data-a="del" data-id="${f.id}">✕</button>`}</div>`).join('')}</div><button class="btn" data-a="new">+ Добавить график друга</button>`}
+function vOv(){const ids=ovIds(),fs=S.fr.filter(f=>ids.includes(f.id));let L=[];for(let s=today;s<today+90&&L.length<12;s++){const w=(dt(s).getUTCDay()+6)%7;if(S.wk&&w<5)continue;if(fs.length>1&&fs.every(f=>fr(tp(f,s),f)))L.push(s)}
+return head('Совпадения')+`<h1>Совпадения смен</h1><p class="sub">Дни, когда выбранные люди свободны одновременно. Отсыпной учитывается по настройке каждого друга.</p><div class="lb">Участники · ${fs.length} из ${S.fr.length}</div>${chips(ids,'ovc')}
+<div class="card"><div class="row"><b>Дни недели</b><div class="seg"><button data-a="wk" data-v="0" class="${S.wk?'':'on'}">Любые</button><button data-a="wk" data-v="1" class="${S.wk?'on':''}">Сб/Вс</button></div></div></div>
+${L.length?L.map(s=>`<div class="card"><div class="row"><div><b style="font-size:16px;text-transform:capitalize">${fmt(s,{weekday:'long',day:'numeric',month:'long'})}</b><div class="m" style="font-size:11px;color:#10B981;margin-top:2px">Свободны все: ${fs.length}${L.includes(s+1)||L.includes(s-1)?' · дни подряд':''}</div></div><span class="pill" style="color:#10B981;border-color:#10B98133">100%</span></div><div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap">${fs.map(f=>`<span class="chip" style="cursor:default">${av(f).replace('28px','20px')}${esc(f.name)}</span>`).join('')}</div><button class="${s==L[0]?'btn':'ghost'}" style="${s==L[0]?'height:40px':'width:100%'}" data-a="plan" data-s="${s}">Запланировать встречу</button></div>`).join(''):'<div class="card" style="text-align:center;color:var(--t2)">Общих свободных дней не найдено. Попробуйте сменить участников или фильтры.</div>'}`}
+const NAV=[['today','◉','Сегодня'],['cal','▦','Календарь'],['fr','☺','Друзья'],['ov','✓','Совпадения']];
+function render(){document.documentElement.dataset.theme=S.theme;const y=scrollY;const v={today:vToday,cal:vCal,build:vBuild,fr:vFr,ov:vOv}[S.tab]();
+document.getElementById('app').innerHTML=v+`<nav class="dock"><div>${NAV.map(n=>`<button data-a="tab" data-v="${n[0]}" class="${S.tab==n[0]||(S.tab=='build'&&n[0]=='fr')?'on':''}"><b>${n[1]}</b>${n[2]}</button>`).join('')}</div></nav>`;scrollTo(0,y)}
+const tg=(a,id)=>{const c=a||S.fr.map(f=>f.id);return c.includes(id)?(c.length>1?c.filter(x=>x!=id):c):[...c,id]};
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a,v=el.dataset.v,id=el.dataset.id,d=S.dr;
+if(a=='tab'){S.tab=v;if(v=='build'&&!d)S.dr=newDraft();scrollTo(0,0)}
+else if(a=='theme'){S.theme=v;save()}
+else if(a=='mo'){S.m+=+v;if(S.m>11){S.m=0;S.y++}if(S.m<0){S.m=11;S.y--}}
+else if(a=='day')S.day=+el.dataset.s;
+else if(a=='selc')S.sel=tg(S.sel,id);else if(a=='ovc')S.ov=tg(S.ov,id);
+else if(a=='wk')S.wk=v=='1';
+else if(a=='share'){const m='Давайте встретимся '+fmt(S.day,{day:'numeric',month:'long'})+'!';navigator.share?navigator.share({text:m}).catch(()=>{}):toast('Предложение скопировано');navigator.clipboard&&navigator.clipboard.writeText(m).catch(()=>{});return}
+else if(a=='plan'){toast('Встреча запланирована на '+fmt(+el.dataset.s,{day:'numeric',month:'long'}));return}
+else if(a=='vw')S.vw=v;else if(a=='rc')d.rec=v;else if(a=='anc')d.anchor=iso(+el.dataset.s);else if(a=='col')d.color=v;else if(a=='tpl')d.pat=[...TPL[+el.dataset.i][1]];
+else if(a=='cyc'){const o='DNRO',i=+el.dataset.i;d.pat[i]=o[(o.indexOf(d.pat[i])+1)%4]}
+else if(a=='len'){if(v>0&&d.pat.length<14)d.pat.push('O');if(v<0&&d.pat.length>1)d.pat.pop()}
+else if(a=='new'){S.dr=newDraft();S.tab='build'}
+else if(a=='edit'){S.dr=newDraft(S.fr.find(f=>f.id==id));S.tab='build'}
+else if(a=='del'){if(confirm('Удалить этот график?')){S.fr=S.fr.filter(f=>f.id!=id);S.sel=S.ov=null;save()}}
+else if(a=='save'){const f={id:d.id||'f'+Date.now(),name:d.name.trim()||'Без имени',color:d.color,pat:d.pat,anchor:pis(d.anchor)||today,isMe:d.isMe,rec:d.rec};const i=S.fr.findIndex(x=>x.id==f.id);i<0?S.fr.push(f):S.fr[i]=f;S.sel=S.ov=null;S.dr=null;S.tab='today';save();toast('График сохранён')}
+render()});
+document.addEventListener('input',e=>{if(!S.dr)return;if(e.target.id=='nm')S.dr.name=e.target.value;if(e.target.id=='an'){S.dr.anchor=e.target.value;render()}});
+render();
+</script></body></html>
