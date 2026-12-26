@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { usePeopleStore } from '../stores/people'
+import { useGoogleStore } from '../stores/google'
 import { useToday } from '../composables/useToday'
 import {
   findNextCommonFreeDay,
@@ -20,33 +20,34 @@ import ShiftMark from '../components/ShiftMark.vue'
 import ShiftPill from '../components/ShiftPill.vue'
 import ShiftLegend from '../components/ShiftLegend.vue'
 
-const store = usePeopleStore()
+const google = useGoogleStore()
 const today = useToday()
+const people = computed(() => google.effectivePeople)
 
-const todayEntries = computed(() => getDayEntries(store.people, today.value))
+const todayEntries = computed(() => getDayEntries(people.value, today.value))
 const freeCount = computed(() => todayEntries.value.filter((entry) => entry.status.isFree).length)
 
 const weekDays = computed(() => upcomingDays(today.value, 7))
 const weekRows = computed(() =>
-  store.people.map((person) => ({
+  people.value.map((person) => ({
     person,
     statuses: weekDays.value.map((day) => getDayStatus(person, day)),
   })),
 )
 
 const nearestCommonDay = computed(() =>
-  findNextCommonFreeDay(store.people, today.value, 90),
+  findNextCommonFreeDay(people.value, today.value, 90),
 )
 
 const nearestTitle = computed(() => {
-  if (store.people.length < 2) return 'Совпадений пока нет'
+  if (people.value.length < 2) return 'Совпадений пока нет'
   if (nearestCommonDay.value === null) return 'Совпадений нет'
   if (nearestCommonDay.value === today.value) return 'Сегодня свободны все'
   return 'Ближайшее совпадение'
 })
 
 const nearestSubtitle = computed(() => {
-  if (store.people.length < 2) {
+  if (people.value.length < 2) {
     return 'Добавьте второго друга — покажем общие свободные дни'
   }
   if (nearestCommonDay.value === null) return 'в ближайшие 90 дней'
@@ -69,7 +70,7 @@ function isWeekend(day: number): boolean {
 
 <template>
   <section>
-    <template v-if="store.people.length === 0">
+    <template v-if="people.length === 0">
       <div class="card empty">
         <div class="empty-icon" aria-hidden="true">⌁</div>
         <h2>Пока никого нет</h2>
@@ -84,7 +85,7 @@ function isWeekend(day: number): boolean {
     <template v-else>
       <h1 class="day-title">{{ todayLabel }}</h1>
       <p class="sub">
-        {{ todayDate }} · свободны {{ freeCount }} из {{ store.people.length }}
+        {{ todayDate }} · свободны {{ freeCount }} из {{ people.length }}
       </p>
 
       <div

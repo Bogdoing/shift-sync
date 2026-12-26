@@ -36,3 +36,17 @@ export interface AppData {
   version: number
   people: Person[]
 }
+
+export interface GoogleSyncState {
+  version: number
+  clientId: string
+  calendarId: string
+  calendarName: string
+  /** Рабочие даты из Google Календаря, YYYY-MM-DD. */
+  workDates: string[]
+  /** Время последней успешной синхронизации, ISO. */
+  syncedAt: string | null
+  /** Границы загруженного периода, YYYY-MM-DD. */
+  rangeStart: string | null
+  rangeEnd: string | null
+}

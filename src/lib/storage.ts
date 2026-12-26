@@ -1,10 +1,20 @@
-import type { AppData, Override, OverrideReason, Person, ShiftType } from './types'
-import { dayNumberFromIso } from './schedule'
+import type {
+  AppData,
+  GoogleSyncState,
+  Override,
+  OverrideReason,
+  Person,
+  ShiftType,
+} from './types'
+import { dayNumberFromIso, isoFromDayNumber } from './schedule'
 
 export const SCHEMA_VERSION = 1
 export const DATA_KEY = 'shiftsync:data'
 export const CORRUPT_KEY = 'shiftsync:data:corrupt'
 export const THEME_KEY = 'shiftsync:theme'
+export const GOOGLE_SYNC_KEY = 'shiftsync:google'
+export const GOOGLE_SYNC_CORRUPT_KEY = 'shiftsync:google:corrupt'
+export const GOOGLE_SYNC_SCHEMA_VERSION = 1
 
 export type Theme = 'light' | 'dark'
 
@@ -315,5 +325,164 @@ export function saveTheme(
     return true
   } catch {
     return false
+  }
+}
+
+export function emptyGoogleSyncState(): GoogleSyncState {
+  return {
+    version: GOOGLE_SYNC_SCHEMA_VERSION,
+    clientId: '',
+    calendarId: '',
+    calendarName: '',
+    workDates: [],
+    syncedAt: null,
+    rangeStart: null,
+    rangeEnd: null,
+  }
+}
+
+function validateGoogleSyncState(input: unknown): ValidationResult<GoogleSyncState> {
+  if (!isRecord(input)) return fail('Ожидается JSON-объект состояния синхронизации.')
+
+  if (
+    typeof input.version !== 'number' ||
+    !Number.isInteger(input.version) ||
+    input.version < 1
+  ) {
+    return fail('В состоянии синхронизации отсутствует корректный номер версии.')
+  }
+  if (input.version > GOOGLE_SYNC_SCHEMA_VERSION) {
+    return fail(
+      `Состояние синхронизации создано более новой версией приложения (схема ${input.version}, поддерживается ${GOOGLE_SYNC_SCHEMA_VERSION}).`,
+    )
+  }
+  if (input.version !== GOOGLE_SYNC_SCHEMA_VERSION) {
+    return fail(`Нет миграции для версии состояния синхронизации ${input.version}.`)
+  }
+
+  if (typeof input.clientId !== 'string') {
+    return fail('Поле clientId должно быть строкой.')
+  }
+  if (typeof input.calendarId !== 'string') {
+    return fail('Поле calendarId должно быть строкой.')
+  }
+  if (typeof input.calendarName !== 'string') {
+    return fail('Поле calendarName должно быть строкой.')
+  }
+
+  if (!Array.isArray(input.workDates)) {
+    return fail('Поле workDates должно быть массивом дат.')
+  }
+  const uniqueDays = new Set<number>()
+  for (const rawDate of input.workDates) {
+    if (typeof rawDate !== 'string') {
+      return fail('Все рабочие даты должны быть строками YYYY-MM-DD.')
+    }
+    const day = dayNumberFromIso(rawDate)
+    if (day === null) {
+      return fail(`Рабочая дата «${rawDate}» должна быть реальной датой YYYY-MM-DD.`)
+    }
+    uniqueDays.add(day)
+  }
+  const workDates = Array.from(uniqueDays)
+    .sort((a, b) => a - b)
+    .map(isoFromDayNumber)
+
+  const nullableDate = (value: unknown, label: string): ValidationResult<string | null> => {
+    if (value === null) return ok(null)
+    if (typeof value !== 'string' || dayNumberFromIso(value) === null) {
+      return fail(`${label} должна быть реальной датой YYYY-MM-DD или null.`)
+    }
+    return ok(value)
+  }
+  const rangeStart = nullableDate(input.rangeStart, 'Дата начала периода')
+  if (!rangeStart.ok) return fail(rangeStart.error)
+  const rangeEnd = nullableDate(input.rangeEnd, 'Дата конца периода')
+  if (!rangeEnd.ok) return fail(rangeEnd.error)
+
+  let syncedAt: string | null = null
+  if (input.syncedAt !== null) {
+    if (
+      typeof input.syncedAt !== 'string' ||
+      Number.isNaN(Date.parse(input.syncedAt))
+    ) {
+      return fail('Поле syncedAt должно быть датой ISO или null.')
+    }
+    syncedAt = input.syncedAt
+  }
+
+  return ok({
+    version: GOOGLE_SYNC_SCHEMA_VERSION,
+    clientId: input.clientId.trim(),
+    calendarId: input.calendarId.trim(),
+    calendarName: input.calendarName.trim(),
+    workDates,
+    syncedAt,
+    rangeStart: rangeStart.value,
+    rangeEnd: rangeEnd.value,
+  })
+}
+
+export interface GoogleSyncLoadResult {
+  state: GoogleSyncState
+  error: string | null
+}
+
+/** Чтение состояния синхронизации. Повреждённые данные сохраняются в резервную копию. */
+export function loadGoogleSyncState(
+  storage: StorageLike | null = getDefaultStorage(),
+): GoogleSyncLoadResult {
+  if (!storage) return { state: emptyGoogleSyncState(), error: null }
+
+  let raw: string | null
+  try {
+    raw = storage.getItem(GOOGLE_SYNC_KEY)
+  } catch {
+    return {
+      state: emptyGoogleSyncState(),
+      error: 'Не удалось прочитать настройки синхронизации с Google Календарём.',
+    }
+  }
+  if (raw === null || raw === '') return { state: emptyGoogleSyncState(), error: null }
+
+  const corrupt = (message: string): GoogleSyncLoadResult => {
+    try {
+      storage.setItem(GOOGLE_SYNC_CORRUPT_KEY, raw)
+    } catch {
+      // Резервную копию создать не удалось — не затираем исходные данные сами.
+    }
+    return { state: emptyGoogleSyncState(), error: message }
+  }
+
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(raw)
+  } catch {
+    return corrupt('Настройки синхронизации повреждены: не удалось разобрать JSON.')
+  }
+
+  const result = validateGoogleSyncState(parsed)
+  if (!result.ok) {
+    return corrupt(`Настройки синхронизации не прошли проверку: ${result.error}`)
+  }
+  return { state: result.value, error: null }
+}
+
+export function saveGoogleSyncState(
+  state: GoogleSyncState,
+  storage: StorageLike | null = getDefaultStorage(),
+): SaveResult {
+  const validated = validateGoogleSyncState(state)
+  if (!validated.ok) {
+    return { ok: false, error: `Настройки синхронизации не сохранены: ${validated.error}` }
+  }
+  if (!storage) {
+    return { ok: false, error: 'Локальное хранилище недоступно — настройки синхронизации не сохранены.' }
+  }
+  try {
+    storage.setItem(GOOGLE_SYNC_KEY, JSON.stringify(validated.value))
+    return { ok: true }
+  } catch {
+    return { ok: false, error: 'Не удалось сохранить настройки синхронизации: возможно, закончилось место.' }
   }
 }

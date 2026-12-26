@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { usePeopleStore } from '../stores/people'
+import { useGoogleStore } from '../stores/google'
 import { useToday } from '../composables/useToday'
 import { showToast } from '../composables/useToast'
 import {
@@ -23,8 +23,9 @@ import ShiftMark from '../components/ShiftMark.vue'
 import ShiftPill from '../components/ShiftPill.vue'
 import ShiftLegend from '../components/ShiftLegend.vue'
 
-const store = usePeopleStore()
+const google = useGoogleStore()
 const today = useToday()
+const people = computed(() => google.effectivePeople)
 
 const year = ref(yearFromDay(today.value))
 const month = ref(monthIndexFromDay(today.value))
@@ -40,10 +41,10 @@ watch(today, (newDay, oldDay) => {
 })
 
 const selectedPeople = computed(() => {
-  if (selectedIds.value === null) return store.people
+  if (selectedIds.value === null) return people.value
   const ids = selectedIds.value
-  const filtered = store.people.filter((person) => ids.includes(person.id))
-  return filtered.length > 0 ? filtered : store.people
+  const filtered = people.value.filter((person) => ids.includes(person.id))
+  return filtered.length > 0 ? filtered : people.value
 })
 
 function isSelected(id: string): boolean {
@@ -52,7 +53,7 @@ function isSelected(id: string): boolean {
 
 function togglePerson(id: string): void {
   const current = selectedPeople.value.map((person) => person.id)
-  const allIds = store.people.map((person) => person.id)
+  const allIds = people.value.map((person) => person.id)
   let next: string[]
   if (current.includes(id)) {
     next = current.length > 1 ? current.filter((item) => item !== id) : current
@@ -91,7 +92,9 @@ function selectDay(day: number): void {
   selectedDay.value = day
 }
 
-const me = computed(() => store.me)
+const me = computed(
+  () => people.value.find((person) => person.isMe) ?? people.value[0] ?? null,
+)
 const meStatus = computed(() => (me.value ? getDayStatus(me.value, today.value) : null))
 const meCycle = computed(() => (me.value ? getCyclePosition(me.value, today.value) : null))
 const meNextWork = computed(() =>
@@ -143,7 +146,7 @@ async function shareSelectedDay(): Promise<void> {
 
 <template>
   <section>
-    <div v-if="store.people.length === 0" class="card empty">
+    <div v-if="people.length === 0" class="card empty">
       <div class="empty-icon" aria-hidden="true">▦</div>
       <h2>Календарь пуст</h2>
       <p>Добавьте первый график, чтобы увидеть смены и общие свободные дни.</p>
@@ -188,7 +191,7 @@ async function shareSelectedDay(): Promise<void> {
       <div class="lb cal-filter-label">Фильтр графиков · {{ selectedPeople.length }} выбрано</div>
       <div class="chips" role="group" aria-label="Фильтр по людям">
         <button
-          v-for="person in store.people"
+          v-for="person in people"
           :key="person.id"
           type="button"
           class="chip"

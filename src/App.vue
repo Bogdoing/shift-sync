@@ -6,14 +6,17 @@ import BottomNav from './components/BottomNav.vue'
 import ToastHost from './components/ToastHost.vue'
 import UpdatePrompt from './components/UpdatePrompt.vue'
 import { usePeopleStore } from './stores/people'
+import { useGoogleStore } from './stores/google'
 import { useThemeStore } from './stores/theme'
 import { useToday } from './composables/useToday'
 
 const route = useRoute()
 const peopleStore = usePeopleStore()
+const googleStore = useGoogleStore()
 const themeStore = useThemeStore()
 themeStore.apply()
 useToday()
+void googleStore.autoSync()
 
 const subtitle = computed(() =>
   typeof route.meta.title === 'string' ? route.meta.title : 'ShiftSync',
